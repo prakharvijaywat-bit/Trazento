@@ -29,12 +29,12 @@ Date: 28 December 2026
 
 ## Verification limits
 - This is a source-level audit of the recovered archive, not a live authenticated audit of Search Console, GA4, Bing Webmaster, Cloudflare D1, Make or backup systems.
-- No DNS, production deployment, Search Console submissions, test inquiries, or Google Business Profile actions were performed.
-- GitHub repository population and Cloudflare preview deployment have not been performed.
+- GitHub restoration branch and pull request have been created and updated. Production `main` has not been changed.
+- No DNS changes, Cloudflare deployment, D1 provisioning, Search Console submissions, production test inquiries, or Google Business Profile actions were performed.
 
 ## Recommended next checks
-1. Verify `/api/inquiry` implementation and delivery to D1/Make in the Cloudflare project.
-2. Test extensionless routes and representative form endpoints in a staging/preview environment without sending real inquiries.
-3. Validate sitemap URLs, canonicals, structured data, metadata, accessibility and responsive behavior.
-4. Confirm testimonial permissions and ensure all illustrative workflow content is labelled as illustrative.
-5. Commit the corrected source to a new Git branch and deploy a preview only after the repository's current state and Pages build settings are confirmed.
+1. Provision a Cloudflare D1 database, apply the migration, and bind it to Pages as `DB`; set `INQUIRY_HASH_SALT` and `MAKE_WEBSITE_LEAD_WEBHOOK_URL` as Cloudflare secrets.
+2. Deploy a Cloudflare Pages Preview and test `/api/inquiry` with synthetic data; verify the D1 row and Make webhook delivery.
+3. Confirm the Make webhook scenario is enabled and downstream lead-processing scenarios are configured before enabling production intake.
+4. Test extensionless routes and representative forms in Preview; validate sitemap URLs, canonicals, structured data, accessibility and responsive behavior.
+5. Obtain permission for any future client testimonial before publishing named quotes or company affiliations.
