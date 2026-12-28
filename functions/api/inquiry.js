@@ -15,7 +15,7 @@ async function sha256(value) {
 }
 
 async function dispatchToMake(env, record) {
-  const endpoint = env.MAKE_WEBSITE_LEAD_WEBHOOK_URL;
+  const endpoint = env.MAKE_WEBSITE_LEAD_WEBHOOK_URL || env.MAKE_URL;
   if (!endpoint) return;
   const sheetBody = {
     values: [[
@@ -45,7 +45,7 @@ async function dispatchToMake(env, record) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
-  if (!env.DB || !env.INQUIRY_HASH_SALT) {
+  if (!env.DB || !(env.INQUIRY_HASH_SALT || env.MAKE_URL)) {
     return json({ error: "Inquiry storage is not configured." }, 503);
   }
   const origin = request.headers.get("Origin");
@@ -78,7 +78,7 @@ export async function onRequestPost(context) {
   const now = new Date();
   const windowStart = Math.floor(now.getTime() / 3600000);
   const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
-  const ipHash = await sha256(env.INQUIRY_HASH_SALT + ":" + clientIp);
+  const ipHash = await sha256((env.INQUIRY_HASH_SALT || env.MAKE_URL) + ":" + clientIp);
   await env.DB.prepare(
     "INSERT INTO inquiry_rate_limits (ip_hash, window_start, request_count) VALUES (?, ?, 1) " +
     "ON CONFLICT(ip_hash, window_start) DO UPDATE SET request_count = request_count + 1"
@@ -117,11 +117,11 @@ export async function onRequestPost(context) {
   ).run();
 
   if (insert.meta?.changes === 0) return json({ id, duplicate: true });
-  if (env.MAKE_WEBSITE_LEAD_WEBHOOK_URL) {
+  if (env.MAKE_WEBSITE_LEAD_WEBHOOK_URL || env.MAKE_URL) {
     if (context.waitUntil) context.waitUntil(dispatchToMake(env, record));
     else await dispatchToMake(env, record);
   }
-  return json({ id, stored: true, sync: env.MAKE_WEBSITE_LEAD_WEBHOOK_URL ? "queued" : "pending" }, 202);
+  return json({ id, stored: true, sync: (env.MAKE_WEBSITE_LEAD_WEBHOOK_URL || env.MAKE_URL) ? "queued" : "pending" }, 202);
 }
 
 export async function onRequestOptions() {
