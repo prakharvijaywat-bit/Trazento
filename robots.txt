@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Allow: /cdn-cgi/image/
+Disallow: /cdn-cgi/
+Sitemap: https://www.trazento.net/sitemap.xml
