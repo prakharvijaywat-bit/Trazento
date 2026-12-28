@@ -21,14 +21,20 @@ Date: 28 December 2026
 7. The archive contains no `_headers`, `_redirects`, `wrangler.toml`, `functions/` or package/build manifest. The current deployment appears to be a static asset deployment from the recovered file set; do not assume the API is included.
 8. Several local links are extensionless routes. They are not automatically broken just because the matching physical file has a `.html` suffix. Preserve the URL scheme unless production route tests prove otherwise.
 
+## Integration work added to the restoration branch
+- Added `functions/api/inquiry.js` for `POST /api/inquiry`. It validates the request, enforces a per-IP hourly rate limit using a salted hash, writes the inquiry to D1, and dispatches the 17-column row payload to the existing Make website-lead webhook when configured.
+- Added `migrations/0001_create_website_inquiries.sql` for the inquiry table, delivery state, and rate-limit table.
+- Added `CLOUDFLARE-DEPLOYMENT.md` with the required D1 binding and secret setup plus a safe Preview-first test sequence.
+- Cloudflare Pages automatically built and deployed the PR Preview successfully (Cloudflare deployment bot confirmed success and supplied a branch preview URL). The D1 database, Pages `DB` binding and environment secrets are still not provisioned. The Preview URL could not be fetched through the available page-inspection channel, so runtime form/API verification remains outstanding.
+
 ## Verification limits
 - This is a source-level audit of the recovered archive, not a live authenticated audit of Search Console, GA4, Bing Webmaster, Cloudflare D1, Make or backup systems.
-- No DNS, production deployment, Search Console submissions, test inquiries, or Google Business Profile actions were performed.
-- GitHub repository population and Cloudflare preview deployment have not been performed.
+- GitHub restoration branch and pull request have been created and updated. Production `main` has not been changed.
+- No DNS changes, D1 provisioning, production deployment, Search Console submissions, production test inquiries, or Google Business Profile actions were performed. A Cloudflare Pages PR Preview was auto-deployed successfully.
 
 ## Recommended next checks
-1. Verify `/api/inquiry` implementation and delivery to D1/Make in the Cloudflare project.
-2. Test extensionless routes and representative form endpoints in a staging/preview environment without sending real inquiries.
-3. Validate sitemap URLs, canonicals, structured data, metadata, accessibility and responsive behavior.
-4. Confirm testimonial permissions and ensure all illustrative workflow content is labelled as illustrative.
-5. Commit the corrected source to a new Git branch and deploy a preview only after the repository's current state and Pages build settings are confirmed.
+1. Provision a Cloudflare D1 database, apply the migration, and bind it to Pages as `DB`; set `INQUIRY_HASH_SALT` and `MAKE_WEBSITE_LEAD_WEBHOOK_URL` as Cloudflare secrets.
+2. Deploy a Cloudflare Pages Preview and test `/api/inquiry` with synthetic data; verify the D1 row and Make webhook delivery.
+3. Confirm the Make webhook scenario is enabled and downstream lead-processing scenarios are configured before enabling production intake.
+4. Test extensionless routes and representative forms in Preview; validate sitemap URLs, canonicals, structured data, accessibility and responsive behavior.
+5. Obtain permission for any future client testimonial before publishing named quotes or company affiliations.
