@@ -21,6 +21,12 @@ Date: 28 December 2026
 7. The archive contains no `_headers`, `_redirects`, `wrangler.toml`, `functions/` or package/build manifest. The current deployment appears to be a static asset deployment from the recovered file set; do not assume the API is included.
 8. Several local links are extensionless routes. They are not automatically broken just because the matching physical file has a `.html` suffix. Preserve the URL scheme unless production route tests prove otherwise.
 
+## Integration work added to the restoration branch
+- Added `functions/api/inquiry.js` for `POST /api/inquiry`. It validates the request, enforces a per-IP hourly rate limit using a salted hash, writes the inquiry to D1, and dispatches the 17-column row payload to the existing Make website-lead webhook when configured.
+- Added `migrations/0001_create_website_inquiries.sql` for the inquiry table, delivery state, and rate-limit table.
+- Added `CLOUDFLARE-DEPLOYMENT.md` with the required D1 binding and secret setup plus a safe Preview-first test sequence.
+- The D1 database, Pages binding, environment secrets and Preview deployment still require authenticated Cloudflare account access. They have not been provisioned or deployed from this environment.
+
 ## Verification limits
 - This is a source-level audit of the recovered archive, not a live authenticated audit of Search Console, GA4, Bing Webmaster, Cloudflare D1, Make or backup systems.
 - No DNS, production deployment, Search Console submissions, test inquiries, or Google Business Profile actions were performed.
