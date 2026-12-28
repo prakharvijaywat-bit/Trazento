@@ -25,12 +25,12 @@ Date: 28 December 2026
 - Added `functions/api/inquiry.js` for `POST /api/inquiry`. It validates the request, enforces a per-IP hourly rate limit using a salted hash, writes the inquiry to D1, and dispatches the 17-column row payload to the existing Make website-lead webhook when configured.
 - Added `migrations/0001_create_website_inquiries.sql` for the inquiry table, delivery state, and rate-limit table.
 - Added `CLOUDFLARE-DEPLOYMENT.md` with the required D1 binding and secret setup plus a safe Preview-first test sequence.
-- The D1 database, Pages binding, environment secrets and Preview deployment still require authenticated Cloudflare account access. They have not been provisioned or deployed from this environment.
+- Cloudflare Pages automatically built and deployed the PR Preview successfully (Cloudflare deployment bot confirmed success and supplied a branch preview URL). The D1 database, Pages `DB` binding and environment secrets are still not provisioned. The Preview URL could not be fetched through the available page-inspection channel, so runtime form/API verification remains outstanding.
 
 ## Verification limits
 - This is a source-level audit of the recovered archive, not a live authenticated audit of Search Console, GA4, Bing Webmaster, Cloudflare D1, Make or backup systems.
 - GitHub restoration branch and pull request have been created and updated. Production `main` has not been changed.
-- No DNS changes, Cloudflare deployment, D1 provisioning, Search Console submissions, production test inquiries, or Google Business Profile actions were performed.
+- No DNS changes, D1 provisioning, production deployment, Search Console submissions, production test inquiries, or Google Business Profile actions were performed. A Cloudflare Pages PR Preview was auto-deployed successfully.
 
 ## Recommended next checks
 1. Provision a Cloudflare D1 database, apply the migration, and bind it to Pages as `DB`; set `INQUIRY_HASH_SALT` and `MAKE_WEBSITE_LEAD_WEBHOOK_URL` as Cloudflare secrets.
