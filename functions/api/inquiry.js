@@ -34,7 +34,7 @@ async function dispatchToMake(env, record) {
     });
     if (!response.ok) throw new Error("Make webhook returned HTTP " + response.status);
     await env.DB.prepare(
-      "UPDATE website_inquiries SET make_status = 'sent', make_attempted_at = ?, make_error = NULL WHERE id = ?"
+      "UPDATE website_inquiries SET make_status = 'accepted', make_attempted_at = ?, make_error = NULL WHERE id = ?"
     ).bind(new Date().toISOString(), record.id).run();
   } catch (error) {
     await env.DB.prepare(
@@ -117,8 +117,9 @@ export async function onRequestPost(context) {
   ).run();
 
   if (insert.meta?.changes === 0) return json({ id, duplicate: true });
-  if (env.MAKE_WEBSITE_LEAD_WEBHOOK_URL && context.waitUntil) {
-    context.waitUntil(dispatchToMake(env, record));
+  if (env.MAKE_WEBSITE_LEAD_WEBHOOK_URL) {
+    if (context.waitUntil) context.waitUntil(dispatchToMake(env, record));
+    else await dispatchToMake(env, record);
   }
   return json({ id, stored: true, sync: env.MAKE_WEBSITE_LEAD_WEBHOOK_URL ? "queued" : "pending" }, 202);
 }
