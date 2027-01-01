@@ -1,6 +1,19 @@
 function init(){
 const $=s=>document.querySelector(s),menu=$('#menu'),nav=$('nav'),url=new URL(window.route||location.href,'https://preview.invalid'),q=url.searchParams
 const event=name=>{(window.testEvents??=[]).push(name); if(!window.offline)window.trazentoTrack?.(name)}
+// Keep the verified Google Business links in shared social lists on all pages.
+if (!window.offline) for (const list of document.querySelectorAll('.social-links')) {
+  for (const [href, label] of [
+    ['https://www.google.com/maps?cid=17122617766425143820', 'Google Business Profile & Maps'],
+    ['https://g.page/r/CQwqkJgjwp_tEBM/review', 'Write a Google review']
+  ]) {
+    if (Array.from(list.querySelectorAll('a')).some(a => a.href === href)) continue;
+    const item=document.createElement('li'), link=document.createElement('a');
+    link.href=href; link.textContent=label; link.target='_blank'; link.rel='noopener noreferrer';
+    item.append(link); list.append(item);
+  }
+}
+
 menu.onclick=()=>menu.setAttribute('aria-expanded',nav.classList.toggle('open'))
 for (const link of nav.querySelectorAll('a')) {
   const target = new URL(link.href).hash
